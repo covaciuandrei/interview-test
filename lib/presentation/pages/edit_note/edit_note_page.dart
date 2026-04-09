@@ -1,7 +1,10 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_starting_template/core/injection.dart';
+import 'package:flutter_starting_template/cubit/home/home_cubit.dart';
 import 'package:flutter_starting_template/data/models/checkbox_list_note.dart';
 import 'package:flutter_starting_template/data/models/home_note_item.dart';
+import 'package:flutter_starting_template/data/models/note.dart';
 
 @RoutePage()
 class EditNotePage extends StatefulWidget {
@@ -78,7 +81,47 @@ class _EditNotePageState extends State<EditNotePage> {
   }
 
   void _onSave() {
-    // TODO: persist via repository / cubit
+    final title = _titleController.text.trim();
+    if (title.isEmpty) return;
+
+    final cubit = getIt<HomeCubit>();
+    final now = DateTime.now();
+
+    if (_type == _NoteType.note) {
+      final existingNote = _isEditing ? (widget.item as HomeNote).note : null;
+      final updated = HomeNote(
+        Note(
+          id: existingNote?.id ?? now.millisecondsSinceEpoch.toString(),
+          title: title,
+          description: _bodyController.text.trim(),
+          createdAt: existingNote?.createdAt ?? now,
+          modifiedAt: now,
+        ),
+      );
+      _isEditing ? cubit.updateItem(updated) : cubit.addItem(updated);
+    } else {
+      final checkItems = _checkItems
+          .asMap()
+          .entries
+          .map((e) => e.value.toModel(_isEditing
+              ? (widget.item as HomeChecklistNote).items.length > e.key
+                  ? (widget.item as HomeChecklistNote).items[e.key].id
+                  : '${widget.item!.id}_${e.key}'
+              : '${now.millisecondsSinceEpoch}_${e.key}'))
+          .toList();
+
+      final existingId =
+          _isEditing ? widget.item!.id : now.millisecondsSinceEpoch.toString();
+
+      final updated = HomeChecklistNote(
+        id: existingId,
+        title: title,
+        items: checkItems,
+        modifiedAt: now,
+      );
+      _isEditing ? cubit.updateItem(updated) : cubit.addItem(updated);
+    }
+
     AutoRouter.of(context).maybePop();
   }
 
@@ -120,7 +163,7 @@ class _EditNotePageState extends State<EditNotePage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Type toggle — only shown when creating a new note
-          if (!_isEditing) ...[  
+          if (!_isEditing) ...[
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
               child: SegmentedButton<_NoteType>(

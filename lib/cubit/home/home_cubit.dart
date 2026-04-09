@@ -6,16 +6,18 @@ import 'package:flutter_starting_template/data/models/checkbox_list_note.dart';
 import 'package:flutter_starting_template/data/models/home_note_item.dart';
 import 'package:flutter_starting_template/data/models/note.dart';
 
-@injectable
+@singleton
 class HomeCubit extends BaseCubit {
   HomeCubit() : super(InitialState());
 
+  final List<HomeNoteItem> _items = [];
+
   void load() {
+    if (state is HomeLoadedState) return; // already loaded, don't reset
     safeEmit(PendingState());
 
     final now = DateTime.now();
-
-    final items = <HomeNoteItem>[
+    _items.addAll([
       HomeNote(
         Note(
           id: '1',
@@ -126,8 +128,21 @@ class HomeCubit extends BaseCubit {
           modifiedAt: now.subtract(const Duration(days: 5)),
         ),
       ),
-    ];
+    ]);
 
-    safeEmit(HomeLoadedState(items: items));
+    safeEmit(HomeLoadedState(items: List.unmodifiable(_items)));
+  }
+
+  void addItem(HomeNoteItem item) {
+    _items.insert(0, item);
+    safeEmit(HomeLoadedState(items: List.unmodifiable(_items)));
+  }
+
+  void updateItem(HomeNoteItem updated) {
+    final idx = _items.indexWhere((e) => e.id == updated.id);
+    if (idx != -1) {
+      _items[idx] = updated;
+      safeEmit(HomeLoadedState(items: List.unmodifiable(_items)));
+    }
   }
 }

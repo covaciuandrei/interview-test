@@ -38,8 +38,8 @@ _i174.GetIt $initGetIt(
   gh.factory<_i1017.CheckboxListNoteMapper>(
       () => _i1017.CheckboxListNoteMapper());
   gh.factory<_i886.NoteMapper>(() => _i886.NoteMapper());
-  gh.factory<_i654.HomeCubit>(() => _i654.HomeCubit());
   gh.singleton<_i704.AppDatabase>(() => _i704.AppDatabase());
+  gh.singleton<_i654.HomeCubit>(() => _i654.HomeCubit());
   gh.lazySingleton<_i313.AppRouter>(() => _i313.AppRouter());
   gh.factory<_i948.NoteRepository>(() => _i948.NoteRepository(
         gh<_i704.AppDatabase>(),

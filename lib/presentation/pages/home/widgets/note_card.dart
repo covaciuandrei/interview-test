@@ -16,7 +16,8 @@ class NoteCard extends StatelessWidget {
   final int index;
   final VoidCallback? onTap;
 
-  const NoteCard({super.key, required this.item, required this.index, this.onTap});
+  const NoteCard(
+      {super.key, required this.item, required this.index, this.onTap});
 
   @override
   Widget build(BuildContext context) {

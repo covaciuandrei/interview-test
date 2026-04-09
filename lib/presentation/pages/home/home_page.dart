@@ -26,6 +26,7 @@ class HomePage extends StatefulWidget implements AutoRouteWrapper {
 }
 
 enum _SortOption { modifiedDesc, modifiedAsc, titleAz, titleZa }
+
 enum _FilterType { all, notes, checklists }
 
 class _HomePageState extends State<HomePage> {
@@ -59,8 +60,8 @@ class _HomePageState extends State<HomePage> {
       }
       // type filter
       if (_filter == _FilterType.notes && item is! HomeNote) return false;
-      if (_filter == _FilterType.checklists &&
-          item is! HomeChecklistNote) return false;
+      if (_filter == _FilterType.checklists && item is! HomeChecklistNote)
+        return false;
       return true;
     }).toList();
 
@@ -128,8 +129,7 @@ class _HomePageState extends State<HomePage> {
                         borderRadius: BorderRadius.circular(14),
                         borderSide: BorderSide.none,
                       ),
-                      contentPadding:
-                          const EdgeInsets.symmetric(vertical: 12),
+                      contentPadding: const EdgeInsets.symmetric(vertical: 12),
                     ),
                   ),
                 ),
@@ -182,8 +182,7 @@ class _HomePageState extends State<HomePage> {
             ],
           ),
           floatingActionButton: FloatingActionButton.extended(
-            onPressed: () =>
-                AutoRouter.of(context).push( EditNoteRoute()),
+            onPressed: () => AutoRouter.of(context).push(EditNoteRoute()),
             icon: const Icon(Icons.add_rounded),
             label: const Text('New Note'),
             elevation: 3,
