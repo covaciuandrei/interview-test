@@ -52,6 +52,14 @@ class _IntroductivePageState extends State<IntroductivePage> {
                     AutoRouter.of(context).push(const LoginRoute());
                   },
                 ),
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  icon: const Icon(Icons.arrow_forward_rounded),
+                  label: const Text('Go to Home'),
+                  onPressed: () {
+                    AutoRouter.of(context).push(const ShellRoute());
+                  },
+                ),
               ],
             ),
           ),

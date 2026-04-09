@@ -12,5 +12,12 @@ class AppRouter extends RootStackRouter {
   final List<AutoRoute> routes = <AutoRoute>[
     AutoRoute(path: '/introductive', page: IntroductiveRoute.page, initial: true),
     AutoRoute(path: '/login', page: LoginRoute.page),
+    AutoRoute(
+      path: '/shell',
+      page: ShellRoute.page,
+      children: [
+        AutoRoute(path: 'home', page: HomeRoute.page, initial: true),
+      ],
+    ),
   ];
 }

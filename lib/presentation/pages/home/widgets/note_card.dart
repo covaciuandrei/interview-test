@@ -1,0 +1,108 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:flutter_starting_template/data/models/home_note_item.dart';
+
+const List<Color> _kCardColors = [
+  Color(0xFFFFF9C4),
+  Color(0xFFDCEFFA),
+  Color(0xFFE8F5E9),
+  Color(0xFFFCE4EC),
+  Color(0xFFF3E5F5),
+  Color(0xFFFFF3E0),
+];
+
+class NoteCard extends StatelessWidget {
+  final HomeNoteItem item;
+  final int index;
+
+  const NoteCard({super.key, required this.item, required this.index});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cardColor = _kCardColors[index % _kCardColors.length];
+    final isChecklist = item is HomeChecklistNote;
+
+    return Material(
+      color: cardColor,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () {},
+        child: Padding(
+          padding: const EdgeInsets.all(11),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Type icon + title row
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Icon(
+                      isChecklist
+                          ? Icons.checklist_rounded
+                          : Icons.sticky_note_2_outlined,
+                      size: 16,
+                      color: theme.colorScheme.primary.withValues(alpha: 0.75),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      item.title,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.2,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              // Preview text
+              Expanded(
+                child: Text(
+                  item.preview,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                    height: 1.4,
+                  ),
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(height: 10),
+              // Divider + date
+              Divider(
+                height: 1,
+                thickness: 1,
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.08),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                _formatDate(item.modifiedAt),
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.45),
+                  fontSize: 10,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _formatDate(DateTime dt) {
+    final now = DateTime.now();
+    final diff = now.difference(dt);
+    if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
+    if (diff.inHours < 24) return '${diff.inHours}h ago';
+    if (diff.inDays == 1) return 'Yesterday';
+    return DateFormat('MMM d').format(dt);
+  }
+}
