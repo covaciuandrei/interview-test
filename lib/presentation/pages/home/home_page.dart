@@ -1,6 +1,7 @@
-import 'package:auto_route/auto_route.dart';
+﻿import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_starting_template/core/app_router.gr.dart';
 import 'package:flutter_starting_template/core/injection.dart';
 import 'package:flutter_starting_template/cubit/base_state.dart';
 import 'package:flutter_starting_template/cubit/home/home_cubit.dart';
@@ -24,9 +25,14 @@ class HomePage extends StatefulWidget implements AutoRouteWrapper {
   }
 }
 
+enum _SortOption { modifiedDesc, modifiedAsc, titleAz, titleZa }
+enum _FilterType { all, notes, checklists }
+
 class _HomePageState extends State<HomePage> {
   final _searchController = TextEditingController();
   String _query = '';
+  _SortOption _sort = _SortOption.modifiedDesc;
+  _FilterType _filter = _FilterType.all;
 
   @override
   void initState() {
@@ -43,12 +49,34 @@ class _HomePageState extends State<HomePage> {
     super.dispose();
   }
 
-  List<HomeNoteItem> _filter(List<HomeNoteItem> items) {
-    if (_query.isEmpty) return items;
-    return items.where((item) {
-      return item.title.toLowerCase().contains(_query) ||
-          item.preview.toLowerCase().contains(_query);
+  List<HomeNoteItem> _applyFilters(List<HomeNoteItem> items) {
+    var result = items.where((item) {
+      // text search
+      if (_query.isNotEmpty) {
+        final q = _query;
+        if (!item.title.toLowerCase().contains(q) &&
+            !item.preview.toLowerCase().contains(q)) return false;
+      }
+      // type filter
+      if (_filter == _FilterType.notes && item is! HomeNote) return false;
+      if (_filter == _FilterType.checklists &&
+          item is! HomeChecklistNote) return false;
+      return true;
     }).toList();
+
+    result.sort((a, b) {
+      switch (_sort) {
+        case _SortOption.modifiedDesc:
+          return b.modifiedAt.compareTo(a.modifiedAt);
+        case _SortOption.modifiedAsc:
+          return a.modifiedAt.compareTo(b.modifiedAt);
+        case _SortOption.titleAz:
+          return a.title.toLowerCase().compareTo(b.title.toLowerCase());
+        case _SortOption.titleZa:
+          return b.title.toLowerCase().compareTo(a.title.toLowerCase());
+      }
+    });
+    return result;
   }
 
   @override
@@ -81,13 +109,12 @@ class _HomePageState extends State<HomePage> {
               ),
               SliverToBoxAdapter(
                 child: Padding(
-                  padding:
-                      const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                   child: TextField(
                     controller: _searchController,
                     textInputAction: TextInputAction.search,
                     decoration: InputDecoration(
-                      hintText: 'Search notes…',
+                      hintText: 'Search notes...',
                       prefixIcon: const Icon(Icons.search_rounded, size: 20),
                       suffixIcon: _query.isNotEmpty
                           ? IconButton(
@@ -96,8 +123,7 @@ class _HomePageState extends State<HomePage> {
                             )
                           : null,
                       filled: true,
-                      fillColor:
-                          theme.colorScheme.surfaceContainerHighest,
+                      fillColor: theme.colorScheme.surfaceContainerHighest,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
                         borderSide: BorderSide.none,
@@ -109,8 +135,16 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
               if (state is HomeLoadedState) ...[
+                SliverToBoxAdapter(
+                  child: _FilterSortBar(
+                    filter: _filter,
+                    sort: _sort,
+                    onFilterChanged: (f) => setState(() => _filter = f),
+                    onSortChanged: (s) => setState(() => _sort = s),
+                  ),
+                ),
                 () {
-                  final filtered = _filter(state.items);
+                  final filtered = _applyFilters(state.items);
                   if (filtered.isEmpty) {
                     return SliverFillRemaining(
                       child: _query.isNotEmpty
@@ -132,6 +166,9 @@ class _HomePageState extends State<HomePage> {
                         (context, index) => NoteCard(
                           item: filtered[index],
                           index: index,
+                          onTap: () => AutoRouter.of(context).push(
+                            EditNoteRoute(item: filtered[index]),
+                          ),
                         ),
                         childCount: filtered.length,
                       ),
@@ -145,7 +182,8 @@ class _HomePageState extends State<HomePage> {
             ],
           ),
           floatingActionButton: FloatingActionButton.extended(
-            onPressed: () {},
+            onPressed: () =>
+                AutoRouter.of(context).push( EditNoteRoute()),
             icon: const Icon(Icons.add_rounded),
             label: const Text('New Note'),
             elevation: 3,
@@ -176,7 +214,7 @@ class _NoResults extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'No results for "$query"',
+              'No results for $query',
               textAlign: TextAlign.center,
               style: theme.textTheme.titleSmall?.copyWith(
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
@@ -195,7 +233,6 @@ class _EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 40),
@@ -236,6 +273,162 @@ class _EmptyState extends StatelessWidget {
               onPressed: () {},
               icon: const Icon(Icons.add_rounded),
               label: const Text('Create your first note'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ── Filter / Sort bar ─────────────────────────────────────────────────────────
+
+class _FilterSortBar extends StatelessWidget {
+  final _FilterType filter;
+  final _SortOption sort;
+  final ValueChanged<_FilterType> onFilterChanged;
+  final ValueChanged<_SortOption> onSortChanged;
+
+  const _FilterSortBar({
+    required this.filter,
+    required this.sort,
+    required this.onFilterChanged,
+    required this.onSortChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 8, 12),
+      child: Row(
+        children: [
+          _FilterChip(
+            label: 'All',
+            selected: filter == _FilterType.all,
+            onTap: () => onFilterChanged(_FilterType.all),
+          ),
+          const SizedBox(width: 6),
+          _FilterChip(
+            label: 'Notes',
+            icon: Icons.sticky_note_2_outlined,
+            selected: filter == _FilterType.notes,
+            onTap: () => onFilterChanged(_FilterType.notes),
+          ),
+          const SizedBox(width: 6),
+          _FilterChip(
+            label: 'Lists',
+            icon: Icons.checklist_rounded,
+            selected: filter == _FilterType.checklists,
+            onTap: () => onFilterChanged(_FilterType.checklists),
+          ),
+          const Spacer(),
+          PopupMenuButton<_SortOption>(
+            initialValue: sort,
+            onSelected: onSortChanged,
+            tooltip: 'Sort',
+            icon: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.sort_rounded,
+                    size: 18,
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
+                const SizedBox(width: 4),
+                Text(
+                  _sortLabel(sort),
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                  ),
+                ),
+              ],
+            ),
+            itemBuilder: (_) => const [
+              PopupMenuItem(
+                value: _SortOption.modifiedDesc,
+                child: Text('Newest first'),
+              ),
+              PopupMenuItem(
+                value: _SortOption.modifiedAsc,
+                child: Text('Oldest first'),
+              ),
+              PopupMenuItem(
+                value: _SortOption.titleAz,
+                child: Text('Title A \u2192 Z'),
+              ),
+              PopupMenuItem(
+                value: _SortOption.titleZa,
+                child: Text('Title Z \u2192 A'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _sortLabel(_SortOption s) {
+    switch (s) {
+      case _SortOption.modifiedDesc:
+        return 'Newest';
+      case _SortOption.modifiedAsc:
+        return 'Oldest';
+      case _SortOption.titleAz:
+        return 'A \u2192 Z';
+      case _SortOption.titleZa:
+        return 'Z \u2192 A';
+    }
+  }
+}
+
+class _FilterChip extends StatelessWidget {
+  final String label;
+  final IconData? icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _FilterChip({
+    required this.label,
+    this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: selected
+              ? theme.colorScheme.primary
+              : theme.colorScheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[
+              Icon(
+                icon,
+                size: 14,
+                color: selected
+                    ? theme.colorScheme.onPrimary
+                    : theme.colorScheme.onSurface.withValues(alpha: 0.6),
+              ),
+              const SizedBox(width: 4),
+            ],
+            Text(
+              label,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: selected
+                    ? theme.colorScheme.onPrimary
+                    : theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+              ),
             ),
           ],
         ),

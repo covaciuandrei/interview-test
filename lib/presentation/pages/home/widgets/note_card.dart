@@ -14,8 +14,9 @@ const List<Color> _kCardColors = [
 class NoteCard extends StatelessWidget {
   final HomeNoteItem item;
   final int index;
+  final VoidCallback? onTap;
 
-  const NoteCard({super.key, required this.item, required this.index});
+  const NoteCard({super.key, required this.item, required this.index, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +29,7 @@ class NoteCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        onTap: () {},
+        onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(11),
           child: Column(

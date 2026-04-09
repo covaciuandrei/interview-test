@@ -10,8 +10,10 @@ class AppRouter extends RootStackRouter {
 
   @override
   final List<AutoRoute> routes = <AutoRoute>[
-    AutoRoute(path: '/introductive', page: IntroductiveRoute.page, initial: true),
+    AutoRoute(
+        path: '/introductive', page: IntroductiveRoute.page, initial: true),
     AutoRoute(path: '/login', page: LoginRoute.page),
+    AutoRoute(path: '/edit-note', page: EditNoteRoute.page),
     AutoRoute(
       path: '/shell',
       page: ShellRoute.page,
