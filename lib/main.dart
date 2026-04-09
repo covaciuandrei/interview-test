@@ -8,6 +8,7 @@ import 'package:flutter_starting_template/core/app_router.dart';
 import 'package:flutter_starting_template/core/injection.dart';
 
 void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   configureDependencies();
   await getIt.allReady();
   runApp(const MyApp());
