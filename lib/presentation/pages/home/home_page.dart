@@ -160,7 +160,7 @@ class _HomePageState extends State<HomePage> {
                         crossAxisCount: 2,
                         crossAxisSpacing: 12,
                         mainAxisSpacing: 12,
-                        childAspectRatio: 1.0,
+                        childAspectRatio: 1.35,
                       ),
                       delegate: SliverChildBuilderDelegate(
                         (context, index) => NoteCard(

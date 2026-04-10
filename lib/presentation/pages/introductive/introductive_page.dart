@@ -43,10 +43,7 @@ class _IntroductivePageState extends State<IntroductivePage> {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 const Text('Ttile'),
-                TextButton(
-                  style: const ButtonStyle(
-                    backgroundColor: WidgetStatePropertyAll(Colors.amber),
-                  ),
+                OutlinedButton(
                   child: const Text('Go to login'),
                   onPressed: () {
                     AutoRouter.of(context).push(const LoginRoute());

@@ -3,12 +3,12 @@ import 'package:intl/intl.dart';
 import 'package:flutter_starting_template/data/models/home_note_item.dart';
 
 const List<Color> _kCardColors = [
-  Color(0xFFFFF9C4),
-  Color(0xFFDCEFFA),
-  Color(0xFFE8F5E9),
-  Color(0xFFFCE4EC),
-  Color(0xFFF3E5F5),
-  Color(0xFFFFF3E0),
+  Color(0xFFEDE4D3), // warm sand
+  Color(0xFFD9E6F5), // steel mist
+  Color(0xFFD8ECD9), // sage
+  Color(0xFFF5DDE6), // dusty rose
+  Color(0xFFE2DCF5), // soft violet
+  Color(0xFFF5E8D5), // warm peach
 ];
 
 class NoteCard extends StatelessWidget {
@@ -27,7 +27,13 @@ class NoteCard extends StatelessWidget {
 
     return Material(
       color: cardColor,
-      borderRadius: BorderRadius.circular(16),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(
+          color: Colors.black.withValues(alpha: 0.06),
+          width: 1,
+        ),
+      ),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: onTap,
